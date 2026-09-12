@@ -1,0 +1,3 @@
+@layer composition {
+	.atelier-view-host { min-block-size: 0; }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "atelier-tauri"
+version = "0.1.0"
+description = "Atelier workbench template — Tauri scaffold"
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "atelier_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+getrandom = "0.4.3"
