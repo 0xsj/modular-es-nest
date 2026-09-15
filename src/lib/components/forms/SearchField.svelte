@@ -2,7 +2,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import './forms.css';
 
-	interface Props extends Omit<HTMLInputAttributes, 'class' | 'value' | 'type'> {
+	interface Props extends Omit<HTMLInputAttributes, 'class' | 'value' | 'type' | 'size'> {
 		value?: string;
 		placeholder?: string;
 		size?: 'sm' | 'md' | 'lg';

@@ -18,7 +18,8 @@
 	const items = $derived(options.map((option) => ({ ...option })));
 </script>
 
-<Primitive.Root type="single" bind:value {items} {disabled} class="atelier-combobox {className ?? ''}">
+<div class="atelier-combobox {className ?? ''}">
+<Primitive.Root type="single" bind:value {items} {disabled}>
 	<Primitive.Input class="atelier-combobox__input" data-size={size} placeholder={placeholder} aria-label={ariaLabel} />
 	<Primitive.Content class="atelier-combobox__content">
 		<Primitive.Viewport class="atelier-combobox__viewport">
@@ -28,3 +29,4 @@
 		</Primitive.Viewport>
 	</Primitive.Content>
 </Primitive.Root>
+</div>

@@ -1,5 +1,5 @@
-mod host;
 mod domains;
+mod host;
 mod root;
 mod shared;
 

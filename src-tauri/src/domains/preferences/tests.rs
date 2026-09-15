@@ -1,32 +1,37 @@
-use super::{app::{command, port::PreferenceStore, query}, domain::{self, ChangeStatus, Expected, Scope, Value}, infra::memory::Store};
-use crate::shared::id::Id;
-
-fn key(value: &str) -> domain::Key { domain::Key::new(value).unwrap() }
-fn workspace_id() -> Id { Id::parse("01900000-0000-7000-8000-000000000001").unwrap() }
+//! Draft cross-layer check for the preferences context: the memory adapter
+//! draft satisfies both application ports as one instance. The domain and
+//! application layers have their own scenario suites.
+use super::{
+    app::{command::Store as CommandStore, query::Store as QueryStore},
+    domain::{Expected, Key, RemoveOutcome, Scope, Value, CHANGED_EVENT, REMOVED_EVENT},
+    infra::memory::Store,
+};
 
 #[test]
-fn conditional_values_and_events() {
+fn one_memory_instance_serves_both_ports() {
     let store = Store::new();
+    let key = Key::new("editor.theme").unwrap();
     let value = Value::text("dark").unwrap();
-    let result = store.replace(Scope::global(), key("editor.theme"), value.clone(), Expected::absent()).unwrap();
-    assert_eq!(result.status, ChangeStatus::Changed);
-    assert_eq!(result.entry.revision, 1);
-    assert_eq!(result.event.as_ref().unwrap().name, "preference.changed");
+    let outcome = CommandStore::replace(
+        &store,
+        Scope::global(),
+        &key,
+        value.clone(),
+        Expected::absent(),
+    )
+    .unwrap();
+    assert!(outcome.is_changed());
+    assert_eq!(outcome.event().unwrap().name, CHANGED_EVENT);
+    assert_eq!(QueryStore::list(&store, Scope::global()).unwrap().len(), 1);
     let expected = Expected::revision(1).unwrap();
-    let same = store.replace(Scope::global(), key("editor.theme"), value, expected).unwrap();
-    assert_eq!(same.status, ChangeStatus::Unchanged);
-    assert!(same.event.is_none());
-    let removed = store.remove(Scope::global(), key("editor.theme"), expected).unwrap();
-    assert!(removed.removed);
-    assert_eq!(removed.event.as_ref().unwrap().name, "preference.removed");
-}
-
-#[test]
-fn app_services_use_the_same_store() {
-    let store = Store::new();
-    let commands = command::Service::new(&store);
-    let queries = query::Service::new(&store);
-    let value = Value::text("dark").unwrap();
-    commands.replace(Scope::for_workspace(workspace_id()), key("theme"), value, Expected::absent()).unwrap();
-    assert!(queries.read(Scope::for_workspace(workspace_id()), key("theme")).unwrap().is_some());
+    let same = CommandStore::replace(&store, Scope::global(), &key, value, expected).unwrap();
+    assert!(!same.is_changed());
+    let removed = CommandStore::remove(&store, Scope::global(), &key, expected).unwrap();
+    let RemoveOutcome::Removed { event, .. } = removed else {
+        panic!("expected removal");
+    };
+    assert_eq!(event.name, REMOVED_EVENT);
+    assert!(QueryStore::read(&store, Scope::global(), &key)
+        .unwrap()
+        .is_none());
 }

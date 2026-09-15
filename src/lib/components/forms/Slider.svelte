@@ -18,7 +18,7 @@
 
 <Primitive.Root type="single" bind:value {min} {max} {step} {orientation} {disabled} aria-label={ariaLabel} class="atelier-slider {className ?? ''}" data-orientation={orientation}>
 	{#snippet children({ thumbItems })}
-		<Primitive.Track class="atelier-slider__track"><Primitive.Range class="atelier-slider__range" /></Primitive.Track>
-		{#each thumbItems as { index }}<Primitive.Thumb {index} class="atelier-slider__thumb" />{/each}
+		<span class="atelier-slider__track"><Primitive.Range class="atelier-slider__range" /></span>
+		{#each thumbItems as { index } (index)}<Primitive.Thumb {index} class="atelier-slider__thumb" />{/each}
 	{/snippet}
 </Primitive.Root>

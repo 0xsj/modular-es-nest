@@ -1,6 +1,9 @@
 # desktop
 
-The local native-host adapter. Own native SDK calls, plain-data decoding and rejected-promise mapping. Never expose SDK types through ports.
-
-Reserved scaffold; no runtime implementation yet. Add only the files needed by
-the first consuming slice. This directory is not an implemented capability.
+The Tauri-host adapter. `preferences.ts` implements the service-owned
+`PreferencesTransport` port by invoking the five `preferences_*` commands with
+one document string; the outcome envelope comes back as plain data and the
+codecs validate it. `workbench.ts` implements restoration by invoking the
+native JSON document commands, and `workspace.ts` bridges the Workspace
+registry commands. `host.ts` detects the Tauri runtime for root. No SDK type
+crosses a port; native failures reject and are classified by the consumer.

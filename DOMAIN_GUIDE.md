@@ -213,8 +213,9 @@ restart and real adapter evidence and an explicit default selected in root.
 
 Keep tests focused on observable contracts, including negative cases that could
 otherwise look like success. Keep pure tests close to owners and real adapter
-checks close to adapters. Architecture review checks forbidden imports; folder
-layout alone enforces neither purity nor bounded contexts.
+checks close to adapters. `tools/architecture/check_imports.py` refuses forbidden imports; folder
+layout alone enforces neither purity nor bounded contexts, and the checker
+does not verify behavior.
 
 This guide was added as documentation only. No adapters or domain behavior were
 implemented or runtime-tested as part of writing it.

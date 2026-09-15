@@ -20,6 +20,7 @@ import './forms.css';
 		name?: string;
 		id?: string;
 		'aria-label'?: string;
+		'aria-labelledby'?: string;
 		class?: string;
 	}
 
@@ -33,6 +34,7 @@ import './forms.css';
 		name,
 		id,
 		'aria-label': ariaLabel,
+		'aria-labelledby': ariaLabelledby,
 		class: className
 	}: Props = $props();
 	const items = $derived(options.map((option) => ({ ...option })));
@@ -51,6 +53,7 @@ import './forms.css';
 		class="atelier-select__trigger {className ?? ''}"
 		data-size={size}
 		aria-label={ariaLabel}
+		aria-labelledby={ariaLabelledby}
 	>
 		<Primitive.Value {placeholder} />
 		<span class="atelier-select__chevron" aria-hidden="true">⌄</span>

@@ -3,12 +3,28 @@
 Initial Tauri 2 / Rust scaffold for the Atelier workbench template family.
 The sibling builds are independently usable; this repository imports no sibling.
 
-Svelte 5 + TypeScript + Vite renders the Hello world screen. The first frontend
-foundation slice now includes layered semantic tokens, light/dark/system themes,
-desktop density tokens and Bits UI as an unstyled interaction dependency. Native
-startup is split into entry, composition root and host. Candidate contexts are
-scaffolded with ownership notes and revision 1 contracts; see
-[DOMAIN_CONTRACTS.md](DOMAIN_CONTRACTS.md) and [FOUNDATION.md](FOUNDATION.md).
+Svelte 5 + TypeScript + Vite renders the component kitchen sink as the working
+screen. The frontend foundation includes layered semantic tokens, light/dark/system
+themes, desktop density tokens and Bits UI as an unstyled interaction dependency.
+On top of that sits a component library (primitives, layout, forms, feedback,
+navigation, overlays, collections, data display, content utilities and patterns)
+and the workbench UI slice: shell with title bar and activity rail, stacked
+sidebar panes, split editor groups with document tabs, quick pick and command palette,
+save-changes and confirmation dialogs, and status bar. The workbench model layer (views, layout, snapshot, commands, keybindings)
+and app layer (store, command dispatch, keybinding scopes, navigation history,
+restoration port) are implemented as TypeScript with vitest tests, and the
+gallery's workbench demo runs on them, with native restoration stored as an
+atomically replaced `workbench.json` document beside Preferences. The Preferences round
+trip is wired end to end: a frontend kernel (Result, closed failure kinds,
+presence, identity), total wire codecs, a preferences service with
+compare-and-replace and reconcile, a Tauri desktop adapter, an in-memory
+preview adapter for the browser, and a preferences feature that persists the
+gallery's theme and density through the native store, plus a preview-only
+WorkspacePicker over the registry contract. Native Workspace transport and
+Jobs remain reserved. Native startup is split into entry, composition root and
+host.
+Candidate contexts are scaffolded with ownership notes and revision 1 contracts;
+see [DOMAIN_CONTRACTS.md](DOMAIN_CONTRACTS.md) and [FOUNDATION.md](FOUNDATION.md).
 
 The earlier [architecture proposal](ARCHITECTURE.proposed.md) records the design
 discussion; the current frontend groups reusable modules under `src/lib` (under
@@ -42,6 +58,8 @@ A browser preview does not start the Rust host.
 
 ```sh
 npm run check
+npm test
+npm run test:browser
 npm run build
 cargo fmt --manifest-path src-tauri/Cargo.toml --check
 npm run desktop:build
@@ -49,12 +67,14 @@ npm run desktop:build
 
 Desktop builds target the current host platform. For a local debug app bundle on
 macOS: `npm run desktop:build -- --debug --bundles app`.
-No behavioral test suite exists yet; these commands verify the scaffold/toolchain.
+`npm test` runs the vitest suite for the pure workbench models and app layer;
+`npm run test:browser` runs the rendered Svelte contracts in Chromium. The
+other commands verify types, the build and the toolchain.
 
 ## Layout
 
 ```text
-src/              Svelte entry and lib/ foundation scaffold
+src/              Svelte entry, dev/gallery kitchen sink and lib/ frontend library
 src-tauri/src/    Rust entry, root, host and reserved modules
 src-tauri/        desktop configuration, capabilities, icons and native lockfile
 ```
@@ -70,12 +90,18 @@ On 2026-09-11, `npm run desktop:dev` compiled and launched the native process wi
 the Hello world starter page. The UI automation tool could not resolve this dev
 process for visual verification. No cross-platform release validation is claimed.
 
-## Svelte foundation verification
+## Frontend verification
 
-Both frontend checking and production build pass. The updated native host was
-compiled and its Hello world screen verified in a native macOS window.
-See [verification evidence](notes/svelte-foundation-verification.md) for exact
-commands and limitations. Reserved modules have no behavior or tests yet.
+On 2026-09-14 the frontend type check, 82 unit tests, 4 rendered browser tests
+and production build pass with the full component library and gallery. The
+workbench restoration port now uses an in-memory document in browser previews
+and the native file-backed document in Tauri. The browser suite covers
+representative DOM semantics, shell landmarks, click handling and activity
+keyboard navigation; broad visual and native-window interaction remains
+unverified. See [verification evidence](notes/svelte-foundation-verification.md)
+for exact commands, results and limitations. The Workspace picker currently
+uses an in-memory preview registry; native Workspace transport and Jobs remain
+reserved.
 
 See [DOMAIN_GUIDE.md](DOMAIN_GUIDE.md) for backend domain build order,
 consumer-owned ports, memory adapters, fixtures and progression to persistence.
